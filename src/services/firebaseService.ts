@@ -154,8 +154,7 @@ export class FirebaseService {
     const querySnapshot = await getDocs(
       query(
         collection(db, SESSIONS_COLLECTION),
-        where("projectId", "==", projectId),
-        orderBy("startTime", "desc")
+        where("projectId", "==", projectId)
       )
     );
 

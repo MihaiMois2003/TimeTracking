@@ -6,8 +6,8 @@ import { FirebaseService } from "../../services/firebaseService";
 interface ActiveSession {
   projectId: string;
   session: TimeSession;
-  startTime: number; // timestamp
-  currentTime: number; // elapsed milliseconds
+  startTime: number; // timestamp when started
+  elapsedTime: number; // milliseconds elapsed
 }
 
 interface TimerState {
@@ -83,31 +83,30 @@ export const loadActiveSession = createAsyncThunk(
   "timer/loadActiveSession",
   async (projectId: string, { rejectWithValue }) => {
     try {
-      // First check localStorage for persistence
-      const persistenceKey = `timer_${projectId}`;
-      const saved = localStorage.getItem(persistenceKey);
-
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        const startTime = parsed.startTime;
-        const currentTime = Date.now() - startTime;
-
-        // Verify session still exists in Firebase
-        const session = await FirebaseService.getActiveSession(projectId);
-        if (session) {
-          return { projectId, session, startTime, currentTime };
-        }
-      }
-
-      // Fallback to checking Firebase directly
+      // Check Firebase for active session
       const session = await FirebaseService.getActiveSession(projectId);
-      if (session) {
-        const startTime = session.startTime.getTime();
-        const currentTime = Date.now() - startTime;
-        return { projectId, session, startTime, currentTime };
+      if (!session) {
+        // Clean up any stale localStorage
+        const persistenceKey = `timer_${projectId}`;
+        localStorage.removeItem(persistenceKey);
+        return null;
       }
 
-      return null;
+      const startTime = session.startTime.getTime();
+      const elapsedTime = Date.now() - startTime;
+
+      // Update localStorage to current state
+      const persistenceKey = `timer_${projectId}`;
+      localStorage.setItem(
+        persistenceKey,
+        JSON.stringify({
+          sessionId: session.id,
+          startTime,
+          projectId,
+        })
+      );
+
+      return { projectId, session, startTime, elapsedTime };
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to load active session");
     }
@@ -118,13 +117,13 @@ const timerSlice = createSlice({
   name: "timer",
   initialState,
   reducers: {
-    updateTimerTime: (
-      state,
-      action: PayloadAction<{ projectId: string; currentTime: number }>
-    ) => {
-      const { projectId, currentTime } = action.payload;
-      if (state.activeSessions[projectId]) {
-        state.activeSessions[projectId].currentTime = currentTime;
+    // Update elapsed time for live display
+    tickTimer: (state, action: PayloadAction<string>) => {
+      const projectId = action.payload;
+      const activeSession = state.activeSessions[projectId];
+      if (activeSession) {
+        const now = Date.now();
+        activeSession.elapsedTime = now - activeSession.startTime;
       }
     },
     clearError: (state) => {
@@ -154,7 +153,7 @@ const timerSlice = createSlice({
           projectId,
           session,
           startTime,
-          currentTime: 0,
+          elapsedTime: 0,
         };
       })
       .addCase(startTimer.rejected, (state, action) => {
@@ -180,19 +179,19 @@ const timerSlice = createSlice({
       // Load active session
       .addCase(loadActiveSession.fulfilled, (state, action) => {
         if (action.payload) {
-          const { projectId, session, startTime, currentTime } = action.payload;
+          const { projectId, session, startTime, elapsedTime } = action.payload;
           state.activeSessions[projectId] = {
             projectId,
             session,
             startTime,
-            currentTime,
+            elapsedTime,
           };
         }
       });
   },
 });
 
-export const { updateTimerTime, clearError, removeActiveSession } =
+export const { tickTimer, clearError, removeActiveSession } =
   timerSlice.actions;
 
 export default timerSlice.reducer;
@@ -206,9 +205,9 @@ export const selectIsTimerRunning =
   (projectId: string) => (state: { timer: TimerState }) =>
     !!state.timer.activeSessions[projectId];
 
-export const selectTimerCurrentTime =
+export const selectTimerElapsedTime =
   (projectId: string) => (state: { timer: TimerState }) =>
-    state.timer.activeSessions[projectId]?.currentTime || 0;
+    state.timer.activeSessions[projectId]?.elapsedTime || 0;
 
 export const selectAllActiveSessions = (state: { timer: TimerState }) =>
   state.timer.activeSessions;

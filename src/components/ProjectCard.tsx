@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
 import {
   selectIsTimerRunning,
-  selectTimerCurrentTime,
+  selectTimerElapsedTime,
   loadActiveSession,
-  updateTimerTime,
+  tickTimer,
 } from "../store/slices/timerSlice";
 import type { Project } from "../types";
 import { formatDuration, formatDateTime } from "../utils/timeUtils";
@@ -20,9 +20,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
   // Timer state from Redux
   const isRunning = useAppSelector(selectIsTimerRunning(project.id));
-  const currentTime = useAppSelector(selectTimerCurrentTime(project.id));
+  const elapsedTime = useAppSelector(selectTimerElapsedTime(project.id));
 
-  // Local state for UI updates
+  // Local state for smooth UI updates
   const [displayTime, setDisplayTime] = useState(0);
 
   // Load active session on mount
@@ -37,40 +37,37 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
       return;
     }
 
-    setDisplayTime(currentTime);
+    // Update display time immediately
+    setDisplayTime(elapsedTime);
 
+    // Set up interval for live updates
     const interval = setInterval(() => {
-      const newTime = Date.now() - (Date.now() - currentTime);
+      dispatch(tickTimer(project.id));
       setDisplayTime((prev) => prev + 1000);
-
-      // Update Redux state every 10 seconds to reduce overhead
-      if (Math.floor(newTime / 1000) % 10 === 0) {
-        dispatch(
-          updateTimerTime({
-            projectId: project.id,
-            currentTime: newTime,
-          })
-        );
-      }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isRunning, currentTime, dispatch, project.id]);
+  }, [isRunning, elapsedTime, dispatch, project.id]);
 
   const handleCardClick = () => {
     navigate(`/project/${project.id}`);
   };
 
-  const getLatestSession = () => {
-    // This would ideally come from Redux state with session data
-    // For now, we'll show basic project info
+  const getStatusInfo = () => {
+    if (isRunning) {
+      return {
+        startedAt: new Date(Date.now() - elapsedTime),
+        endedAt: null,
+      };
+    }
+
     return {
       startedAt: project.createdAt,
       endedAt: project.endedAt,
     };
   };
 
-  const session = getLatestSession();
+  const statusInfo = getStatusInfo();
 
   return (
     <div
@@ -88,12 +85,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
             {/* Show live timer if running */}
             {isRunning && (
               <div className="project-timer">
-                ⏱️ {formatDuration(displayTime)}
+                🔴 {formatDuration(displayTime)}
               </div>
             )}
 
-            {/* Show total project time */}
-            {project.totalTime > 0 && (
+            {/* Show total project time if not running and has time */}
+            {!isRunning && project.totalTime > 0 && (
               <div className="status-item">
                 <strong>Total: {formatDuration(project.totalTime)}</strong>
               </div>
@@ -102,20 +99,20 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         </div>
 
         <div className="project-status">
-          {session.startedAt && (
+          {statusInfo.startedAt && (
             <div className="status-item">
               <span>Started:</span>
               <span className="status-time">
-                {formatDateTime(session.startedAt)}
+                {formatDateTime(statusInfo.startedAt)}
               </span>
             </div>
           )}
 
-          {session.endedAt && project.status === "ended" && (
+          {statusInfo.endedAt && project.status === "ended" && (
             <div className="status-item">
               <span>Ended:</span>
               <span className="status-time">
-                {formatDateTime(session.endedAt)}
+                {formatDateTime(statusInfo.endedAt)}
               </span>
             </div>
           )}
@@ -123,7 +120,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
           {isRunning && (
             <div className="status-item">
               <span style={{ color: "#10b981", fontWeight: 600 }}>
-                🔴 Recording...
+                🟢 Running...
+              </span>
+            </div>
+          )}
+
+          {project.status === "ended" && !isRunning && (
+            <div className="status-item">
+              <span style={{ color: "#f59e0b", fontWeight: 600 }}>
+                ✅ Completed
               </span>
             </div>
           )}

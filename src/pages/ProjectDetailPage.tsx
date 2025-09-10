@@ -8,16 +8,17 @@ import {
   selectProjectsError,
   deleteProject,
   endProject,
+  fetchProjects,
 } from "../store/slices/projectsSlice";
 import {
   startTimer,
   stopTimer,
   selectIsTimerRunning,
-  selectTimerCurrentTime,
+  selectTimerElapsedTime,
   selectTimerLoading,
   selectTimerError,
   loadActiveSession,
-  updateTimerTime,
+  tickTimer,
 } from "../store/slices/timerSlice";
 import { formatDuration, formatDateTime } from "../utils/timeUtils";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -39,15 +40,16 @@ const ProjectDetailPage: React.FC = () => {
   const projectsError = useAppSelector(selectProjectsError);
 
   const isTimerRunning = useAppSelector(selectIsTimerRunning(id!));
-  const currentTime = useAppSelector(selectTimerCurrentTime(id!));
+  const elapsedTime = useAppSelector(selectTimerElapsedTime(id!));
   const timerLoading = useAppSelector(selectTimerLoading);
   const timerError = useAppSelector(selectTimerError);
 
   // Find the current project
   const project = projects.find((p) => p.id === id);
 
-  // Load active session on mount
+  // Load project and active session on mount
   useEffect(() => {
+    dispatch(fetchProjects());
     if (id) {
       dispatch(loadActiveSession(id));
     }
@@ -56,28 +58,21 @@ const ProjectDetailPage: React.FC = () => {
   // Live timer updates
   useEffect(() => {
     if (!isTimerRunning) {
-      setDisplayTime(currentTime);
+      setDisplayTime(project?.totalTime || 0);
       return;
     }
 
-    setDisplayTime(currentTime);
+    // Update display time immediately
+    setDisplayTime(elapsedTime);
 
+    // Set up interval for live updates
     const interval = setInterval(() => {
+      dispatch(tickTimer(id!));
       setDisplayTime((prev) => prev + 1000);
-
-      // Update Redux state every 10 seconds
-      if (Math.floor((currentTime + Date.now()) / 1000) % 10 === 0) {
-        dispatch(
-          updateTimerTime({
-            projectId: id!,
-            currentTime: currentTime + 1000,
-          })
-        );
-      }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isTimerRunning, currentTime, dispatch, id]);
+  }, [isTimerRunning, elapsedTime, dispatch, id, project?.totalTime]);
 
   // Redirect if project not found
   useEffect(() => {
@@ -101,6 +96,8 @@ const ProjectDetailPage: React.FC = () => {
 
     try {
       await dispatch(stopTimer(id)).unwrap();
+      // Refresh projects to get updated total time
+      await dispatch(fetchProjects());
     } catch (error) {
       console.error("Failed to stop timer:", error);
     }
@@ -111,8 +108,9 @@ const ProjectDetailPage: React.FC = () => {
 
     try {
       await dispatch(endProject(id)).unwrap();
+      // Refresh projects to get updated state
+      await dispatch(fetchProjects());
       setShowEndConfirm(false);
-      // Stay on the page to show the ended state
     } catch (error) {
       console.error("Failed to end project:", error);
     }
@@ -208,12 +206,16 @@ const ProjectDetailPage: React.FC = () => {
             marginBottom: "2rem",
             padding: "2rem",
             background: isTimerRunning
-              ? "linear-gradient(135deg, rgba(132, 250, 176, 0.1), rgba(143, 211, 244, 0.1))"
-              : "rgba(255,255,255,0.5)",
+              ? "linear-gradient(135deg, rgba(132, 250, 176, 0.2), rgba(143, 211, 244, 0.2))"
+              : project.status === "ended"
+              ? "linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.2))"
+              : "rgba(255,255,255,0.7)",
             borderRadius: "16px",
             border: isTimerRunning
-              ? "2px solid rgba(132, 250, 176, 0.3)"
-              : "none",
+              ? "2px solid rgba(132, 250, 176, 0.5)"
+              : project.status === "ended"
+              ? "2px solid rgba(245, 158, 11, 0.5)"
+              : "2px solid rgba(148, 163, 184, 0.3)",
             transition: "all 0.3s ease",
           }}
         >
@@ -222,13 +224,17 @@ const ProjectDetailPage: React.FC = () => {
               style={{
                 fontSize: "3rem",
                 fontWeight: 700,
-                color: isTimerRunning ? "#10b981" : "#4a5568",
+                color: isTimerRunning
+                  ? "#10b981"
+                  : project.status === "ended"
+                  ? "#f59e0b"
+                  : "#4a5568",
                 marginBottom: "1rem",
                 fontFamily: "monospace",
                 letterSpacing: "2px",
               }}
             >
-              {formatDuration(isTimerRunning ? displayTime : project.totalTime)}
+              {formatDuration(displayTime)}
             </div>
 
             {isTimerRunning && (
@@ -256,6 +262,22 @@ const ProjectDetailPage: React.FC = () => {
                 Recording Time...
               </div>
             )}
+
+            {project.status === "ended" && !isTimerRunning && (
+              <div
+                style={{
+                  color: "#f59e0b",
+                  fontSize: "1rem",
+                  fontWeight: 600,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "0.5rem",
+                }}
+              >
+                ✅ Project Completed
+              </div>
+            )}
           </div>
 
           {/* Timer Controls */}
@@ -281,7 +303,7 @@ const ProjectDetailPage: React.FC = () => {
               </button>
             )}
 
-            {project.status === "active" && (
+            {project.status === "active" && !isTimerRunning && (
               <button
                 className="btn btn-secondary"
                 onClick={() => setShowEndConfirm(true)}
@@ -307,7 +329,10 @@ const ProjectDetailPage: React.FC = () => {
           <div
             className="stat-card"
             style={{
-              background: "rgba(255,255,255,0.7)",
+              background:
+                project.status === "active"
+                  ? "linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05))"
+                  : "linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05))",
               padding: "1.5rem",
               borderRadius: "16px",
               textAlign: "center",
@@ -330,8 +355,8 @@ const ProjectDetailPage: React.FC = () => {
             </h3>
             <span
               style={{
-                fontSize: "1.2rem",
-                fontWeight: 600,
+                fontSize: "1.4rem",
+                fontWeight: 700,
                 color: project.status === "active" ? "#10b981" : "#f59e0b",
                 textTransform: "capitalize",
               }}
@@ -344,7 +369,8 @@ const ProjectDetailPage: React.FC = () => {
           <div
             className="stat-card"
             style={{
-              background: "rgba(255,255,255,0.7)",
+              background:
+                "linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(102, 126, 234, 0.05))",
               padding: "1.5rem",
               borderRadius: "16px",
               textAlign: "center",
@@ -364,13 +390,15 @@ const ProjectDetailPage: React.FC = () => {
             </h3>
             <span
               style={{
-                fontSize: "1.2rem",
-                fontWeight: 600,
+                fontSize: "1.4rem",
+                fontWeight: 700,
                 color: "#667eea",
                 fontFamily: "monospace",
               }}
             >
-              {formatDuration(project.totalTime)}
+              {formatDuration(
+                project.totalTime + (isTimerRunning ? elapsedTime : 0)
+              )}
             </span>
           </div>
 
@@ -412,7 +440,8 @@ const ProjectDetailPage: React.FC = () => {
             <div
               className="stat-card"
               style={{
-                background: "rgba(255,255,255,0.7)",
+                background:
+                  "linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05))",
                 padding: "1.5rem",
                 borderRadius: "16px",
                 textAlign: "center",

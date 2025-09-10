@@ -43,6 +43,10 @@ const HomePage: React.FC = () => {
     setShowCreateModal(false);
   };
 
+  const handleClearError = () => {
+    // no-op while you add a real "clear error" action in the projects slice
+  };
+
   const renderEmptyState = () => {
     const isActiveFilter = currentFilter === "active";
     const isEndedFilter = currentFilter === "ended";
@@ -108,7 +112,7 @@ const HomePage: React.FC = () => {
       </header>
 
       {/* Error Message */}
-      {error && <ErrorMessage message={error} />}
+      {error && <ErrorMessage message={error} onClose={handleClearError} />}
 
       {/* Stats Bar */}
       <div className="stats-bar">
