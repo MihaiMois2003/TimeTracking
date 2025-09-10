@@ -168,27 +168,18 @@ const ProjectDetailPage: React.FC = () => {
   return (
     <div className="home-page">
       {/* Header */}
-      <div style={{ marginBottom: "2rem" }}>
-        <button
-          className="btn btn-secondary"
-          onClick={() => navigate("/")}
-          style={{ marginBottom: "1rem" }}
-        >
+      <div className="back-button-container">
+        <button className="back-button" onClick={() => navigate("/")}>
           <ArrowLeft size={16} />
           Back to Projects
         </button>
+      </div>
 
-        <h1
-          className="home-title"
-          style={{ fontSize: "2rem", marginBottom: "0.5rem" }}
-        >
-          {project.name}
-        </h1>
+      <div className="project-detail-header">
+        <h1 className="project-detail-title">{project.name}</h1>
 
         {project.description && (
-          <p className="home-subtitle" style={{ fontSize: "1rem" }}>
-            {project.description}
-          </p>
+          <p className="project-detail-subtitle">{project.description}</p>
         )}
       </div>
 
