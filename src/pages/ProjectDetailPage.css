@@ -334,8 +334,11 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
+  .project-detail-page {
+    padding: 1rem;
+  }
   .project-detail-title {
-    font-size: 2rem;
+    font-size: 1.8rem;
   }
 
   .project-detail-subtitle {
@@ -344,48 +347,53 @@
   }
 
   .project-detail-header {
-    padding: 1.5rem 1rem;
-    margin-bottom: 2rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
   }
 
   .timer-section {
-    padding: 1.5rem;
+    padding: 1rem;
   }
 
   .timer-display {
-    font-size: 2.5rem;
+    font-size: 2.2rem;
   }
 
   .timer-controls {
     flex-direction: column;
-    align-items: center;
+    gap: 0.75rem;
   }
 
   .timer-controls .btn {
     width: 100%;
-    max-width: 300px;
+    max-width: none;
   }
 
   .project-info-grid {
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
   .danger-zone {
-    padding: 1.5rem;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .danger-zone h3 {
+    justify-content: center;
   }
 }
 
 @media (max-width: 480px) {
   .project-detail-title {
-    font-size: 1.75rem;
+    font-size: 1.5rem;
   }
 
   .timer-display {
-    font-size: 2rem;
+    font-size: 1.8rem;
   }
 
   .stat-card-value {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
   }
 }

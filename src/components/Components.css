@@ -251,3 +251,30 @@
 .opacity-90 {
   opacity: 0.9;
 }
+
+/* Mobile-optimized error messages and loading */
+@media (max-width: 768px) {
+  .error-message-component {
+    padding: 0.75rem;
+    flex-direction: column;
+    text-align: center;
+    gap: 0.5rem;
+  }
+
+  .firebase-debug {
+    top: 5px;
+    right: 5px;
+    min-width: 200px;
+    padding: 0.75rem;
+  }
+
+  .loading-spinner {
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .firebase-debug {
+    display: none; /* Hide debug on very small screens */
+  }
+}
