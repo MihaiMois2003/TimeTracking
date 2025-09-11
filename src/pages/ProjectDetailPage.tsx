@@ -23,6 +23,7 @@ import {
 import { formatDuration, formatDateTime } from "../utils/timeUtils";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
+import SessionHistory from "../components/SessionHistory";
 import "./ProjectDetailPage.css";
 
 const ProjectDetailPage: React.FC = () => {
@@ -412,34 +413,8 @@ const ProjectDetailPage: React.FC = () => {
             )}
           </div>
 
-          {/* Session History - Placeholder */}
-          <div
-            style={{
-              background: "rgba(255,255,255,0.7)",
-              padding: "2rem",
-              borderRadius: "16px",
-              marginBottom: "2rem",
-              textAlign: "center",
-              border: "2px dashed rgba(148, 163, 184, 0.3)",
-            }}
-          >
-            <h3 style={{ marginBottom: "1rem", color: "#4a5568" }}>
-              📊 Session History
-            </h3>
-            <p
-              style={{
-                color: "#718096",
-                fontStyle: "italic",
-                marginBottom: "1rem",
-              }}
-            >
-              Detailed session tracking coming soon!
-            </p>
-            <p style={{ color: "#718096", fontSize: "0.9rem" }}>
-              This will show individual work sessions, daily time breakdowns,
-              and productivity insights.
-            </p>
-          </div>
+          {/* Session History */}
+          <SessionHistory projectId={project.id} />
 
           {/* Danger Zone */}
           <div
@@ -448,6 +423,7 @@ const ProjectDetailPage: React.FC = () => {
               border: "2px solid rgba(252, 70, 107, 0.2)",
               padding: "2rem",
               borderRadius: "16px",
+              textAlign: "center",
             }}
           >
             <h3
@@ -457,6 +433,7 @@ const ProjectDetailPage: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 gap: "0.5rem",
+                justifyContent: "center",
               }}
             >
               ⚠️ Danger Zone

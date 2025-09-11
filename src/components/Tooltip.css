@@ -1,0 +1,203 @@
+.tooltip {
+  position: fixed;
+  z-index: 1000;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  max-width: 300px;
+  min-width: 200px;
+  pointer-events: none;
+  animation: tooltipFadeIn 0.2s ease-out;
+}
+
+.day-tooltip {
+  max-width: 250px;
+}
+
+.month-tooltip {
+  max-width: 350px;
+}
+
+.tooltip-content {
+  padding: 1rem;
+}
+
+.tooltip-header {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tooltip-header h4 {
+  margin: 0;
+  color: #2d3748;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tooltip-header h5 {
+  margin: 0;
+  color: #4a5568;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.tooltip-stats {
+  margin-bottom: 1rem;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.stat-row:last-child {
+  margin-bottom: 0;
+}
+
+.stat-row span {
+  color: #718096;
+}
+
+.stat-row strong {
+  color: #2d3748;
+  font-family: monospace;
+}
+
+.tooltip-sessions {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 0.75rem;
+}
+
+.tooltip-sessions h5 {
+  margin: 0 0 0.5rem 0;
+  color: #4a5568;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.session-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0;
+  font-size: 0.8rem;
+  border-bottom: 1px solid #f7fafc;
+}
+
+.session-item:last-child {
+  border-bottom: none;
+}
+
+.session-time {
+  color: #4a5568;
+  flex: 1;
+}
+
+.session-duration {
+  color: #2d3748;
+  font-weight: 600;
+  font-family: monospace;
+  margin-left: 0.5rem;
+}
+
+.tooltip-daily-breakdown {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.tooltip-daily-breakdown h5 {
+  margin: 0 0 0.5rem 0;
+  color: #4a5568;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.daily-list {
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.daily-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0;
+  font-size: 0.8rem;
+}
+
+.daily-item.more {
+  color: #718096;
+  font-style: italic;
+  justify-content: center;
+  padding-top: 0.5rem;
+}
+
+.daily-date {
+  color: #4a5568;
+}
+
+.daily-time {
+  color: #2d3748;
+  font-weight: 600;
+  font-family: monospace;
+}
+
+/* Scrollbar for daily list */
+.daily-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.daily-list::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 2px;
+}
+
+.daily-list::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 2px;
+}
+
+.daily-list::-webkit-scrollbar-thumb:hover {
+  background: #a0aec0;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .tooltip {
+    max-width: 250px;
+    min-width: 180px;
+  }
+
+  .month-tooltip {
+    max-width: 280px;
+  }
+
+  .tooltip-content {
+    padding: 0.75rem;
+  }
+
+  .daily-list {
+    max-height: 100px;
+  }
+}

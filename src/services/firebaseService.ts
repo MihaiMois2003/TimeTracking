@@ -194,6 +194,74 @@ export class FirebaseService {
     };
   }
 
+  // Get all sessions for a project within a date range
+  static async getSessionsByDateRange(
+    projectId: string,
+    startDate: Date,
+    endDate: Date
+  ): Promise<TimeSession[]> {
+    try {
+      const querySnapshot = await getDocs(
+        query(
+          collection(db, SESSIONS_COLLECTION),
+          where("projectId", "==", projectId),
+          where("startTime", ">=", dateToTimestamp(startDate)),
+          where("startTime", "<=", dateToTimestamp(endDate))
+        )
+      );
+
+      return querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        projectId: doc.data().projectId,
+        startTime: timestampToDate(doc.data().startTime),
+        endTime: doc.data().endTime
+          ? timestampToDate(doc.data().endTime)
+          : null,
+        duration: doc.data().duration || 0,
+        isActive: doc.data().isActive || false,
+        date: doc.data().date,
+      }));
+    } catch (error) {
+      console.error("Error fetching sessions by date range:", error);
+      throw error;
+    }
+  }
+
+  // Get all completed sessions for a project (for history)
+  static async getProjectSessionHistory(
+    projectId: string
+  ): Promise<TimeSession[]> {
+    try {
+      const querySnapshot = await getDocs(
+        query(
+          collection(db, SESSIONS_COLLECTION),
+          where("projectId", "==", projectId),
+          where("isActive", "==", false) // Only completed sessions
+        )
+      );
+
+      const sessions = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        projectId: doc.data().projectId,
+        startTime: timestampToDate(doc.data().startTime),
+        endTime: doc.data().endTime
+          ? timestampToDate(doc.data().endTime)
+          : null,
+        duration: doc.data().duration || 0,
+        isActive: doc.data().isActive || false,
+        date: doc.data().date,
+      }));
+
+      // Sort by start time (newest first)
+      return sessions.sort(
+        (a, b) => b.startTime.getTime() - a.startTime.getTime()
+      );
+    } catch (error) {
+      console.error("Error fetching project session history:", error);
+      throw error;
+    }
+  }
+
   private static async updateProjectTotalTime(
     projectId: string
   ): Promise<void> {

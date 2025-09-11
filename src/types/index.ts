@@ -34,3 +34,30 @@ export interface CreateProjectData {
   name: string;
   description: string;
 }
+
+// Calendar-specific types
+export interface DailyData {
+  date: string; // YYYY-MM-DD
+  totalTime: number; // milliseconds
+  sessions: TimeSession[];
+  sessionsCount: number;
+}
+
+export interface MonthlyData {
+  month: string; // YYYY-MM
+  year: number;
+  totalTime: number; // milliseconds
+  dailyData: DailyData[];
+  averageDaily: number; // milliseconds
+  mostProductiveDay: string | null; // YYYY-MM-DD
+  totalSessions: number;
+}
+
+export interface CalendarDay {
+  date: string; // YYYY-MM-DD
+  dayOfMonth: number;
+  isCurrentMonth: boolean;
+  totalTime: number; // milliseconds
+  sessions: TimeSession[];
+  intensity: number; // 0-1 for color intensity
+}
