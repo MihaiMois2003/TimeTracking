@@ -1,4 +1,5 @@
 import React from "react";
+import "./Components.css";
 
 interface LoadingSpinnerProps {
   size?: "small" | "medium" | "large";

@@ -5,6 +5,7 @@ import {
   selectProjectsLoading,
 } from "../store/slices/projectsSlice";
 import type { CreateProjectData } from "../types";
+import "./Modal.css";
 
 interface CreateProjectModalProps {
   onClose: () => void;

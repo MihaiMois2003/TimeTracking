@@ -14,6 +14,7 @@ import ProjectCard from "../components/ProjectCard";
 import CreateProjectModal from "../components/CreateProjectModal";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
+import "./HomePage.css";
 
 const HomePage: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -102,89 +103,93 @@ const HomePage: React.FC = () => {
   }
 
   return (
-    <div className="home-page">
-      {/* Header */}
-      <header className="home-header">
-        <h1 className="home-title">TimeTracker</h1>
-        <p className="home-subtitle">
-          Track your projects with precision and style
-        </p>
-      </header>
-
-      {/* Error Message */}
-      {error && <ErrorMessage message={error} onClose={handleClearError} />}
-
-      {/* Stats Bar */}
-      <div className="stats-bar">
-        <div className="stat-item">
-          <span className="stat-number">{stats.total}</span>
-          <span className="stat-label">Total Projects</span>
-        </div>
-        <div className="stat-item">
-          <span className="stat-number">{stats.active}</span>
-          <span className="stat-label">Active Projects</span>
-        </div>
-        <div className="stat-item">
-          <span className="stat-number">{stats.ended}</span>
-          <span className="stat-label">Completed Projects</span>
-        </div>
-      </div>
-
-      {/* Filter Buttons */}
-      <div className="project-filter">
-        <button
-          className={`filter-button ${
-            currentFilter === "active" ? "active" : ""
-          }`}
-          onClick={() => handleFilterChange("active")}
-        >
-          Active ({stats.active})
-        </button>
-        <button
-          className={`filter-button ${
-            currentFilter === "ended" ? "active" : ""
-          }`}
-          onClick={() => handleFilterChange("ended")}
-        >
-          Completed ({stats.ended})
-        </button>
-        <button
-          className={`filter-button ${currentFilter === "all" ? "active" : ""}`}
-          onClick={() => handleFilterChange("all")}
-        >
-          All ({stats.total})
-        </button>
-      </div>
-
-      {/* Projects Container */}
-      <div className="projects-container">
-        <div className="projects-header">
-          <h2 className="projects-title">
-            {currentFilter === "active"
-              ? "Active Projects"
-              : currentFilter === "ended"
-              ? "Completed Projects"
-              : "All Projects"}
-          </h2>
-          <p className="projects-count">
-            {projects.length} project{projects.length !== 1 ? "s" : ""}
+    <div className="home-center-page">
+      <div className="home-page">
+        {/* Header */}
+        <header className="home-header">
+          <h1 className="home-title">TimeTracker</h1>
+          <p className="home-subtitle">
+            Track your projects with precision and style
           </p>
+        </header>
+
+        {/* Error Message */}
+        {error && <ErrorMessage message={error} onClose={handleClearError} />}
+
+        {/* Stats Bar */}
+        <div className="stats-bar">
+          <div className="stat-item">
+            <span className="stat-number">{stats.total}</span>
+            <span className="stat-label">Total Projects</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-number">{stats.active}</span>
+            <span className="stat-label">Active Projects</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-number">{stats.ended}</span>
+            <span className="stat-label">Completed Projects</span>
+          </div>
         </div>
 
-        {renderProjectsGrid()}
+        {/* Filter Buttons */}
+        <div className="project-filter">
+          <button
+            className={`filter-button ${
+              currentFilter === "active" ? "active" : ""
+            }`}
+            onClick={() => handleFilterChange("active")}
+          >
+            Active ({stats.active})
+          </button>
+          <button
+            className={`filter-button ${
+              currentFilter === "ended" ? "active" : ""
+            }`}
+            onClick={() => handleFilterChange("ended")}
+          >
+            Completed ({stats.ended})
+          </button>
+          <button
+            className={`filter-button ${
+              currentFilter === "all" ? "active" : ""
+            }`}
+            onClick={() => handleFilterChange("all")}
+          >
+            All ({stats.total})
+          </button>
+        </div>
+
+        {/* Projects Container */}
+        <div className="projects-container">
+          <div className="projects-header">
+            <h2 className="projects-title">
+              {currentFilter === "active"
+                ? "Active Projects"
+                : currentFilter === "ended"
+                ? "Completed Projects"
+                : "All Projects"}
+            </h2>
+            <p className="projects-count">
+              {projects.length} project{projects.length !== 1 ? "s" : ""}
+            </p>
+          </div>
+
+          {renderProjectsGrid()}
+        </div>
+
+        {/* Floating Action Button */}
+        <button
+          className="fab"
+          onClick={handleCreateProject}
+          title="Create New Project"
+        >
+          <Plus size={24} />
+        </button>
+
+        {/* Create Project Modal */}
+        {showCreateModal && <CreateProjectModal onClose={handleCloseModal} />}
       </div>
-
-      {/* Floating Action Button */}
-      <button
-        className="fab"
-        onClick={handleCreateProject}
-        title="Create New Project"
-      >
-        <Plus size={24} />
-      </button>
-
-      {/* Create Project Modal */}
-      {showCreateModal && <CreateProjectModal onClose={handleCloseModal} />}
     </div>
   );
 };

@@ -9,6 +9,7 @@ import {
 } from "../store/slices/timerSlice";
 import type { Project } from "../types";
 import { formatDuration, formatDateTime } from "../utils/timeUtils";
+import "./ProjectCard.css";
 
 interface ProjectCardProps {
   project: Project;
